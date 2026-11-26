@@ -1,0 +1,4 @@
+src-tauri/target/
+dist/
+.DS_Store
+*.log

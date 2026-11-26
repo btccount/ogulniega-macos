@@ -1,0 +1,1 @@
+import{a4 as t,a5 as c,a6 as u,Y as o}from"./Dh5skG3R.js";function a(e){throw new Error("https://svelte.dev/e/lifecycle_outside_component")}function l(e){t===null&&a(),c&&t.l!==null?i(t).m.push(e):u(()=>{const n=o(e);if(typeof n=="function")return n})}function f(e){t===null&&a(),l(()=>()=>o(e))}function i(e){var n=e.l;return n.u??(n.u={a:[],b:[],m:[]})}export{f as a,l as o};

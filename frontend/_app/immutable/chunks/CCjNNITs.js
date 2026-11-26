@@ -1,0 +1,1 @@
+import{g as e}from"./CJchoHTm.js";const n=o=>`Browsing mods for version: ${o==null?void 0:o.version_name}`,s=o=>`Przeglądasz mody dla wersji: ${o==null?void 0:o.version_name}`,t=((o,r={})=>(r.locale??e())==="en"?n(o):s(o));export{t as b};

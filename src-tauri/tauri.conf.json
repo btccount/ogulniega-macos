@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ogulniega Minecraft",
+  "version": "0.0.15",
+  "identifier": "com.ogulniega.minecraft",
+  "build": {
+    "frontendDist": "../frontend"
+  },
+  "app": {
+    "macOSPrivateApi": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Ogulniega Minecraft",
+        "width": 1280,
+        "height": 720,
+        "minWidth": 800,
+        "minHeight": 500,
+        "resizable": true,
+        "decorations": false,
+        "center": true,
+        "visible": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://ogulniega.com/files/launcher_version.json",
+        "https://cdn.jsdelivr.net/gh/xMelonekMaX/ogulniega-distribution@main/launcher_version.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM0QUQ3MTEwNjFBRDA4Q0UKUldUT0NLMWhFSEd0eEs1VGYzcDlHOTNVclJpRUI3aXEwY1RXbDQraC91V2lZdUpYZlNCdWo3VkEK"
+    }
+  }
+}

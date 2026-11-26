@@ -1,0 +1,1 @@
+import{g as s}from"./CJchoHTm.js";const n=()=>"Please wait...",r=()=>"Proszę czekać...",c=((o={},e={})=>(e.locale??s())==="en"?n():r()),t=()=>"Install this version first to view available mods!",l=()=>"Zainstaluj tę wersję, aby zobaczyć dostępne mody!",u=((o={},e={})=>(e.locale??s())==="en"?t():l());export{u as d,c as p};
