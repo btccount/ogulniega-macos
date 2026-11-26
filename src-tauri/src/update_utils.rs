@@ -278,10 +278,14 @@ pub async fn sync_preinstalled_mods(
 
     // Preserve disabled state by mod id or base filename from previous version cache
     let existing_cache = file_utils::read_version_cache(version).ok().flatten();
+    let mut cached_ids: HashSet<String> = HashSet::new();
     let mut disabled_ids: HashSet<String> = HashSet::new();
     let mut disabled_names: HashSet<String> = HashSet::new();
     if let Some(cache) = existing_cache {
         for entry in cache.mods {
+            if !entry.id.is_empty() {
+                cached_ids.insert(entry.id.clone());
+            }
             if !entry.enabled {
                 if !entry.id.is_empty() {
                     disabled_ids.insert(entry.id);
@@ -316,7 +320,19 @@ pub async fn sync_preinstalled_mods(
         }
         expected_bases.insert(base_name.clone());
 
-        let is_enabled = !disabled_ids.contains(&m.id) && !disabled_names.contains(&base_name);
+        // On macOS, BorderlessFullscreen (fullscreenfix) forces exclusive SDL3 display capture
+        // and overrides Window.updateWindowMouseGrab, causing 40s SDL_SyncWindow hangs and
+        // broken mouse input. Disable it by default on first install (users can still toggle it).
+        #[cfg(target_os = "macos")]
+        let macos_default_disabled = !cached_ids.contains(&m.id)
+            && (m.id.eq_ignore_ascii_case("fullscreenfix")
+                || base_name.to_ascii_lowercase().starts_with("borderlessfullscreen"));
+        #[cfg(not(target_os = "macos"))]
+        let macos_default_disabled = false;
+
+        let is_enabled = !macos_default_disabled
+            && !disabled_ids.contains(&m.id)
+            && !disabled_names.contains(&base_name);
         let target_filename = if is_enabled {
             base_name.clone()
         } else {

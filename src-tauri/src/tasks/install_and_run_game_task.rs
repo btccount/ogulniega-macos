@@ -1,5 +1,6 @@
+use std::fs;
 use std::io::{BufRead, BufReader};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::thread;
@@ -215,6 +216,31 @@ fn install_minecraft_blocking(
     }
 }
 
+#[cfg(target_os = "macos")]
+fn sanitize_macos_options(profile_dir: &Path) {
+    let options_path = profile_dir.join("options.txt");
+    let Ok(content) = fs::read_to_string(&options_path) else {
+        return;
+    };
+    if !content.contains("exclusiveFullscreen:true") {
+        return;
+    }
+    let updated: String = content
+        .lines()
+        .map(|line| {
+            if line.trim() == "exclusiveFullscreen:true" {
+                "exclusiveFullscreen:false"
+            } else {
+                line
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    let _ = fs::write(&options_path, updated);
+    eprintln!("[macos] Forced exclusiveFullscreen:false in options.txt to prevent SDL3 mouse/sync bug");
+}
+
 fn prepare_jvm_args(
     game: &mut base::Game,
     allocated_memory_mb: u64,
@@ -391,6 +417,11 @@ pub async fn run_game(app: AppHandle, selected_version: String) -> Result<(), St
 
     // 4. Download default_config.zip if options.txt is missing
     update_utils::ensure_default_config(&app, &profile_dir).await;
+
+    // 4b. On macOS, exclusive fullscreen in SDL3 (MC 26.3+) causes a 40s SDL_SyncWindow
+    // timeout and breaks mouse input/capture. Keep fullscreen in native macOS borderless mode.
+    #[cfg(target_os = "macos")]
+    sanitize_macos_options(&profile_dir);
 
     // 5. Sync built-in Ogulniega mods for selected version
     if let Err(err) = update_utils::sync_preinstalled_mods(&app, &selected_version).await {
